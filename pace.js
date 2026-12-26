@@ -32,7 +32,7 @@ var hero=$('.hero');if(hero&&$('video',hero)){(function(){
 $$('.lead').forEach(function(m){var v=$('video',m),e=$('.end',m);if($('.street',m)&&'IntersectionObserver' in window)new IntersectionObserver(function(x){m.classList.toggle('on',x[0].isIntersecting);}).observe(m);if(!v)return;if('loop' in v.dataset){if(R)return;v.src=v.dataset[matchMedia('(max-width:700px)').matches?'s':'w'];play(v);new IntersectionObserver(function(x){if(x[0].isIntersecting)play(v);else v.pause();}).observe(m);return;}var tall=matchMedia('(max-width:700px)'),done=false,seen=true;
  function late(){if(e.dataset.src){if(tall.matches&&e.dataset.p)e.src=e.dataset.p;else{e.srcset=e.dataset.srcset;e.src=e.dataset.src;}e.removeAttribute('data-src');}}
  function end(){done=true;late();(e.decode?e.decode().catch(function(){}):Promise.resolve()).then(function(){m.classList.add('done');});}
- if(R){end();return;}v.addEventListener('ended',end);v.addEventListener('playing',function(){setTimeout(late,1500);});v.src=v.dataset[tall.matches?'s':'w'];play(v,end);
+ if(R){end();return;}v.addEventListener('ended',end);v.addEventListener('playing',function(){setTimeout(late,1500);});v.src=v.dataset[tall.matches?'s':'w'];v.defaultPlaybackRate=v.playbackRate=.8;play(v,end);
  new IntersectionObserver(function(x){seen=x[0].isIntersecting;if(done)return;if(seen)play(v,end);else v.pause();}).observe(m);
 });
 /* how the boards look after years outside */
@@ -51,7 +51,7 @@ $$('.film').forEach(function(m){var v=$('video',m),e=$('.end',m),li=$$('.steps l
  li.forEach(function(x,i){$('button',x).addEventListener('click',function(){if(!got||!v.readyState)return;done=false;m.classList.remove('done');v.currentTime=T[i]+.01;vis=true;go();});});
 });
 /* the names of the work, and the list beside the film, keep pace with it */
-$$('.film').forEach(function(m){var v=$('video',m),tag=tagger(m),G=$$('.grow li',m.parentNode).map(function(l){return {e:l,a:+l.dataset.a};}),raf=0;if(!G.length&&!$('.jobs',m))return;
+$$('.film,.lead').forEach(function(m){var v=$('video',m);if(!v)return;var tag=tagger(m),G=(m.classList.contains('lead')?[]:$$('.grow li',m.parentNode)).map(function(l){return {e:l,a:+l.dataset.a};}),raf=0;if(!G.length&&!$('.jobs',m))return;
  function f(){raf=0;var d=m.classList.contains('done'),t=v.currentTime,on=!!v.currentSrc;tag(d||!on?-1:t);G.forEach(function(q){q.e.classList.toggle('on',d||(on&&t>=q.a));});if(!v.paused&&!d)raf=requestAnimationFrame(f);}
  ['playing','seeked','pause','ended'].forEach(function(n){v.addEventListener(n,function(){if(!raf)f();});});new MutationObserver(function(){if(!raf)f();}).observe(m,{attributes:true,attributeFilter:['class']});});
 /* small screens: the list under the room comes in line by line when you reach it */
