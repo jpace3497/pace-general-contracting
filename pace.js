@@ -10,22 +10,16 @@ if(AT.length){var wr=0;addEventListener('scroll',function(){if(!wr)wr=requestAni
 }
 /* near(el,margin,fn): run once when it comes close */
 function near(el,m,fn){if(!('IntersectionObserver' in window)){fn();return;}var o=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting;})){o.disconnect();fn();}},{rootMargin:m});o.observe(el);}
-function play(v,no){var p=v.play();if(p&&p.catch)p.catch(no||function(){});}
-/* the names of the work, shown on the films while that work is going on */
-function tagger(box){var L=$$('.jobs:not(.stay) li',box).map(function(l){return {e:l,a:+l.dataset.a,b:+l.dataset.b,on:false};});return function(t){L.forEach(function(q){var v=t>=q.a&&t<q.b;if(v!==q.on){q.on=v;q.e.classList.toggle('on',v);}});};}
-/* a name that would run off a narrow screen is pulled back in */
-function fit(){var W=root.clientWidth,J=$$('.jobs li');J.forEach(function(l){l.style.removeProperty('--dx');});J.map(function(l){return l.getBoundingClientRect();}).forEach(function(r,i){if(!r.width||r.right<=0||r.left>=W)return;var x=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(x)J[i].style.setProperty('--dx',x.toFixed(1)+'px');});}
-if($('.jobs')){fit();addEventListener('resize',fit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit);}
-$$('.jobs.stay').forEach(function(u){if(!('IntersectionObserver' in window)){u.classList.add('on');return;}new IntersectionObserver(function(e,o){if(e[0].isIntersecting){u.classList.add('on');o.disconnect();}},{threshold:.45}).observe(u.closest('.lead')||u.parentNode);});
+function play(v,no){var p=v.play();if(p&&p.catch)p.catch(function(x){if(no&&!(x&&x.name==='AbortError'))no();});}   /* scrolled past before it could start: that is not a no */
 /* the film in the header */
 var hero=$('.hero');if(hero&&$('video',hero)){(function(){
- var v=$('video',hero),tall=matchMedia('(max-width:700px)'),raf=0,seen=true,B=+v.dataset.build,H=+v.dataset.hold,X=+v.dataset.back,D=v.dataset.dusk.split(',').map(Number),a=[26,63,158],n=[13,33,80],last=-1,tag=tagger(hero);
+ var v=$('video',hero),tall=matchMedia('(max-width:700px)'),raf=0,seen=true,B=+v.dataset.build,H=+v.dataset.hold,X=+v.dataset.back,D=v.dataset.dusk.split(',').map(Number),a=[26,63,158],n=[13,33,80],last=-1;
  function still(){hero.classList.add('still');hero.style.setProperty('--sky','#0D2150');}
  function go(){if(R){still();return;}play(v,still);}
  function pick(){var s=v.dataset[tall.matches?'s':'w'];if(v.getAttribute('src')!==s){v.src=s;v.load();}go();}
  v.addEventListener('playing',function(){hero.classList.remove('still');run();});
  /* the page behind the film gets dark along with it */
- function sky(){raf=0;if(!seen||v.paused)return;var t=v.currentTime;tag(t<B?t:-1);if(t>B)t=t<B+H?B:Math.max(0,B-(t-B-H)*X);var k=Math.round(sm(D[0],D[1],t)*200)/200;if(k!==last){last=k;hero.style.setProperty('--sky','rgb('+a.map(function(c,i){return Math.round(c+(n[i]-c)*k);}).join(',')+')');}raf=requestAnimationFrame(sky);}
+ function sky(){raf=0;if(!seen||v.paused)return;var t=v.currentTime;if(t>B)t=t<B+H?B:Math.max(0,B-(t-B-H)*X);var k=Math.round(sm(D[0],D[1],t)*200)/200;if(k!==last){last=k;hero.style.setProperty('--sky','rgb('+a.map(function(c,i){return Math.round(c+(n[i]-c)*k);}).join(',')+')');}raf=requestAnimationFrame(sky);}
  function run(){if(!raf)raf=requestAnimationFrame(sky);}
  new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)go();else v.pause();}).observe(hero);
  tall.addEventListener('change',pick);pick();
@@ -42,28 +36,23 @@ $$('.lead').forEach(function(m){var v=$('video',m),e=$('.end',m);if($('.street',
 $$('.yr input').forEach(function(r){var t=r.closest('section'),own=false,f=0;function set(){t.style.setProperty('--age',(r.value/100).toFixed(2));}r.addEventListener('input',function(){own=true;set();});set();
  if(!R)new IntersectionObserver(function(e,o){if(!e[0].isIntersecting||own)return;o.disconnect();var s=performance.now();(function go(n){if(own)return;var k=clamp((n-s-500)/2600,0,1);r.value=Math.round(100*Math.sin(k*Math.PI)*.999);set();if(k<1)f=requestAnimationFrame(go);else{r.value=0;set();}})(s);},{threshold:.6}).observe(t);
 });
-/* the room: plays once when you get to it, then stays finished. Tap a step to jump there. */
-$$('.film').forEach(function(m){var v=$('video',m),e=$('.end',m),li=$$('.steps li',m),T=v.dataset.at.split(',').map(Number),cap=$('h3',m),rest=cap.textContent,cur=-1,raf=0,vis=false,got=false,done=false,tall=matchMedia('(max-width:700px)');
- function mark(){raf=0;var t=v.currentTime,L=v.duration||99,k=0,i;for(i=0;i<T.length;i++)if(t>=T[i]-.01)k=i;li.forEach(function(x,i){var a=T[i],b=i+1<T.length?T[i+1]:L;x.style.setProperty('--p',done?1:clamp((t-a)/(b-a),0,1).toFixed(3));if(k!==cur)x.classList.toggle('now',i===k);});cur=k;var s=done?rest:$('span',li[k]).dataset.do||rest;if(cap.textContent!==s)cap.textContent=s;if(!v.paused&&!done)raf=requestAnimationFrame(mark);}
+/* a film plays through once when you get to it. When it is over, what got done drops down over the last picture, line by line. */
+$$('.film').forEach(function(m){var v=$('video',m),e=$('.end',m),vis=false,got=false,done=false,tall=matchMedia('(max-width:700px)'),b=$('.again',m);
  function late(){if(e.dataset.src){if(tall.matches&&e.dataset.p)e.src=e.dataset.p;else{e.srcset=e.dataset.srcset;e.src=e.dataset.src;}e.removeAttribute('data-src');}}
- function end(){done=true;late();(e.decode?e.decode().catch(function(){}):Promise.resolve()).then(function(){if(done)m.classList.add('done');});if(!raf)mark();}
+ function end(){done=true;late();(e.decode?e.decode().catch(function(){}):Promise.resolve()).then(function(){if(done)m.classList.add('done');});}
  function go(){if(got&&vis&&!done)play(v,end);}
- v.addEventListener('playing',function(){if(!raf)raf=requestAnimationFrame(mark);});v.addEventListener('seeked',function(){if(!raf)mark();});v.addEventListener('ended',end);
- near(m,'100% 0px',function(){late();if(R){end();cur=-1;v.currentTime=0;li.forEach(function(x,i){x.style.setProperty('--p',1);x.classList.toggle('now',i===T.length-1);});return;}v.preload='auto';v.src=v.dataset[tall.matches?'s':'w'];v.defaultPlaybackRate=v.playbackRate=.78;got=true;go();});
+ v.addEventListener('ended',end);
+ near(m,'100% 0px',function(){late();if(R){end();return;}v.preload='auto';v.src=v.dataset[tall.matches?'s':'w'];v.defaultPlaybackRate=v.playbackRate=.78;got=true;go();});
  new IntersectionObserver(function(x){vis=x[0].isIntersecting;if(vis)go();else if(!v.paused)v.pause();},{threshold:.45}).observe(m);
- li.forEach(function(x,i){$('button',x).addEventListener('click',function(){if(!got||!v.readyState)return;done=false;m.classList.remove('done');v.currentTime=T[i]+.01;vis=true;go();});});
+ b.addEventListener('click',function(){if(!got)return;done=false;m.classList.remove('done');v.currentTime=0;vis=true;go();});
 });
-/* the names of the work, and the list beside the film, keep pace with it */
-$$('.film,.lead').forEach(function(m){var v=$('video',m);if(!v)return;var tag=tagger(m),G=(m.classList.contains('lead')?[]:$$('.grow li',m.parentNode)).map(function(l){return {e:l,a:+l.dataset.a};}),raf=0;if(!G.length&&!$('.jobs',m))return;
- function f(){raf=0;var d=m.classList.contains('done'),t=v.currentTime,on=!!v.currentSrc;tag(d||!on?-1:t);G.forEach(function(q){q.e.classList.toggle('on',d||(on&&t>=q.a));});if(!v.paused&&!d)raf=requestAnimationFrame(f);}
- ['playing','seeked','pause','ended'].forEach(function(n){v.addEventListener(n,function(){if(!raf)f();});});new MutationObserver(function(){if(!raf)f();}).observe(m,{attributes:true,attributeFilter:['class']});});
-/* small screens: the list under the room comes in line by line when you reach it */
-$$('.did,.fix').forEach(function(l){if(R)return;l.classList.add('wait');near($('ul',l)||l,'0px 0px -15% 0px',function(){l.classList.remove('wait');l.classList.add('seen');});});
+/* the ice list drops down the same way when you reach it */
+$$('.fix').forEach(function(l){if(R)return;l.classList.add('wait');near($('ul',l)||l,'0px 0px -15% 0px',function(){l.classList.remove('wait');l.classList.add('seen');});});
 /* the house cut open: one picture per step, fading into the next */
 $$('.cut').forEach(function(c){var I=$$('img',c),li=$$('.steps li',c),at=0,tm=0,seen=false,own=false;
  function late(){I.forEach(function(i){if(i.dataset.src){i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute('data-src');}});}
  function go(n){if(n===at)return;var a=I[at],b=I[n];late();(b.decode?b.decode().catch(function(){}):Promise.resolve()).then(function(){I.forEach(function(i){i.classList.remove('was');i.style.zIndex=0;});a.classList.remove('on');a.classList.add('was');b.style.zIndex=1;if(b.animate&&!R)b.animate([{opacity:0},{opacity:1}],{duration:650,easing:'linear'});b.classList.add('on');setTimeout(function(){a.classList.remove('was');},660);});at=n;c.dataset.at=n;li.forEach(function(l,i){l.classList.toggle('now',i===n);l.classList.toggle('past',i<n);});}
- function tick(){clearTimeout(tm);if(!seen||own||R)return;tm=setTimeout(function(){if(at<I.length-1){go(at+1);tick();}},at===0?3200:3600);}
+ function tick(){clearTimeout(tm);if(!seen||own||R)return;tm=setTimeout(function(){if(at<I.length-1){go(at+1);tick();}},at===0?4600:5600);}
  li.forEach(function(l,i){$('button',l).addEventListener('click',function(){own=true;clearTimeout(tm);go(i);});});
  c.dataset.at=0;near(c,'80% 0px',late);new IntersectionObserver(function(e){seen=e[0].isIntersecting;tick();},{threshold:.5}).observe(c);
 });
@@ -88,13 +77,16 @@ var deck=$('.deck:not(.dress)');if(deck){(function(){
  deck.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,v=b.dataset.v;if(b.dataset.t){v=st[k]===b.dataset.v?b.dataset.t:b.dataset.v;}if(st[k]===v)return;st[k]=v;$$('[data-k="'+k+'"]',deck).forEach(function(o){o.setAttribute('aria-pressed',(o.dataset.v===v)+'');});if(b.dataset.t2)$('[data-now="b"]',deck).textContent=b.dataset.t2;show();});
  say();near(deck,'100% 0px',function(){put(im[0],url(st));im[0].style.opacity=1;setTimeout(function(){late();warm();},900);});
  /* the first time you get here the deck puts itself together, then it is yours to change */
- var rise=$('.rise',deck),bit=$('.bit',deck);if(rise&&!R&&'IntersectionObserver' in window&&!(navigator.connection&&navigator.connection.saveData)){(function(){var seen=false,go=false,off=false,tag=tagger(bit);
-  function name(){if(off){tag(-1);return;}tag(rise.currentTime);requestAnimationFrame(name);}
-  function quit(){if(off)return;off=true;rise.classList.remove('on');setTimeout(function(){rise.pause();rise.remove();},620);}
-  near(deck,'160% 0px',function(){rise.preload='auto';rise.src=rise.dataset.src;rise.addEventListener('loadeddata',function(){if(seen){off=true;rise.remove();return;}rise.classList.add('on');});rise.addEventListener('error',quit);});
+ var rise=$('.rise',deck),bit=$('.bit',deck),wf=$('.wf',deck),mine=false,built_=false,here=false;
+ function told(){if(wf&&built_&&here&&!mine)deck.classList.add('told');}
+ function tell(){built_=true;told();}
+ if(wf){deck.addEventListener('click',function(e){if(e.target.closest('[data-k]')){mine=true;deck.classList.remove('told');}});if('IntersectionObserver' in window)new IntersectionObserver(function(e){here=e[0].intersectionRatio>=.5;told();},{threshold:[0,.5]}).observe(bit);}
+ if(rise&&!R&&'IntersectionObserver' in window&&!(navigator.connection&&navigator.connection.saveData)){(function(){var seen=false,go=false,off=false;
+  function quit(){if(off)return;off=true;tell();rise.classList.remove('on');setTimeout(function(){rise.pause();rise.remove();},620);}
+  near(deck,'160% 0px',function(){rise.preload='auto';rise.src=rise.dataset.src;rise.addEventListener('loadeddata',function(){if(seen){off=true;rise.remove();tell();return;}rise.classList.add('on');});rise.addEventListener('error',quit);});
   rise.addEventListener('ended',quit);deck.addEventListener('click',function(e){if(e.target.closest('[data-k]'))quit();});
-  new IntersectionObserver(function(e,o){var r=e[0].intersectionRatio;if(r>0)seen=true;if(off){o.disconnect();return;}if(r>=.85&&rise.classList.contains('on')&&!go){go=true;rise.playbackRate=.78;play(rise,quit);name();o.disconnect();}},{threshold:[0,.05,.85]}).observe(bit);
- })();}
+  new IntersectionObserver(function(e,o){var r=e[0].intersectionRatio;if(r>0)seen=true;if(off){o.disconnect();return;}if(r>=.85&&rise.classList.contains('on')&&!go){go=true;rise.playbackRate=.78;play(rise,quit);o.disconnect();}},{threshold:[0,.05,.85]}).observe(bit);
+ })();}else tell();
 })();}
 /* cars go by while the street is on screen */
 var town=$('.town');if(town&&'IntersectionObserver' in window)new IntersectionObserver(function(e){town.classList.toggle('on',e[0].isIntersecting);},{rootMargin:'80px'}).observe(town);
