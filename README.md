@@ -1,2 +1,3 @@
-# pace-general-contracting
-Website for Pace General Contracting, Norton, Massachusetts
+# Pace General Contracting
+
+The website for Pace General Contracting LLC, Norton, Massachusetts.
