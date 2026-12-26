@@ -13,7 +13,7 @@ function near(el,m,fn){if(!('IntersectionObserver' in window)){fn();return;}var 
 function play(v,no){var p=v.play();if(p&&p.catch)p.catch(no||function(){});}
 /* the names of the work, shown on the films while that work is going on */
 function tagger(box){var L=$$('.jobs:not(.stay) li',box).map(function(l){return {e:l,a:+l.dataset.a,b:+l.dataset.b,on:false};});return function(t){L.forEach(function(q){var v=t>=q.a&&t<q.b;if(v!==q.on){q.on=v;q.e.classList.toggle('on',v);}});};}
-$$('.jobs.stay').forEach(function(u){if(!('IntersectionObserver' in window)){u.classList.add('on');return;}new IntersectionObserver(function(e,o){if(e[0].isIntersecting){u.classList.add('on');o.disconnect();}},{threshold:.45}).observe(u.parentNode);});
+$$('.jobs.stay').forEach(function(u){if(!('IntersectionObserver' in window)){u.classList.add('on');return;}new IntersectionObserver(function(e,o){if(e[0].isIntersecting){u.classList.add('on');o.disconnect();}},{threshold:.45}).observe(u.closest('.lead')||u.parentNode);});
 /* the film in the header */
 var hero=$('.hero');if(hero&&$('video',hero)){(function(){
  var v=$('video',hero),tall=matchMedia('(max-width:700px)'),raf=0,seen=true,B=+v.dataset.build,H=+v.dataset.hold,X=+v.dataset.back,D=v.dataset.dusk.split(',').map(Number),a=[26,63,158],n=[13,33,80],last=-1,tag=tagger(hero);
@@ -97,7 +97,7 @@ var deck=$('.deck:not(.dress)');if(deck){(function(){
 var town=$('.town');if(town&&'IntersectionObserver' in window)new IntersectionObserver(function(e){town.classList.toggle('on',e[0].isIntersecting);},{rootMargin:'80px'}).observe(town);
 /* dress up the room: same idea as the deck, one picture per choice */
 var dress=$('.dress');if(dress){(function(){
- var st={c:'green',e:'beams',w:'0',n:'0'},sm_=matchMedia('(max-width:700px)'),im=$$('.bit span',dress),face=0,tok=0,W={c:{green:'Evergreen shelves',navy:'Navy shelves',white:'White shelves',clay:'Clay shelves',wood:'Walnut shelves'},e:{flat:'a flat ceiling',beams:'wood beams',coffer:'a coffered ceiling'},w:{0:'plain walls',1:'panel walls'}};
+ var st={c:'green',e:'beams',w:'0',n:'0'},sm_=matchMedia('(max-width:700px)'),im=$$('.bit span',dress),face=0,tok=0,W={c:{green:'Evergreen shelves',navy:'Navy shelves',white:'White shelves',clay:'Clay shelves',wood:'Walnut shelves'},e:{flat:'a flat ceiling',beams:'wood beams',coffer:'a coffered ceiling'},w:{0:'plain walls',1:'wainscoting'}};
  function url(q){return 'img/room/'+[q.c,q.e,q.w,q.n].join('-')+(sm_.matches?'s':'')+'.webp';}
  function put(e,src){var i=e.firstChild;if(i.getAttribute('src')!==src)i.src=src;}
  function say(){dress.dataset.words=W.c[st.c]+', '+W.e[st.e]+', '+W.w[st.w];}
