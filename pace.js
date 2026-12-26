@@ -13,6 +13,9 @@ function near(el,m,fn){if(!('IntersectionObserver' in window)){fn();return;}var 
 function play(v,no){var p=v.play();if(p&&p.catch)p.catch(no||function(){});}
 /* the names of the work, shown on the films while that work is going on */
 function tagger(box){var L=$$('.jobs:not(.stay) li',box).map(function(l){return {e:l,a:+l.dataset.a,b:+l.dataset.b,on:false};});return function(t){L.forEach(function(q){var v=t>=q.a&&t<q.b;if(v!==q.on){q.on=v;q.e.classList.toggle('on',v);}});};}
+/* a name that would run off a narrow screen is pulled back in */
+function fit(){var W=root.clientWidth,J=$$('.jobs li');J.forEach(function(l){l.style.removeProperty('--dx');});J.map(function(l){return l.getBoundingClientRect();}).forEach(function(r,i){if(!r.width||r.right<=0||r.left>=W)return;var x=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(x)J[i].style.setProperty('--dx',x.toFixed(1)+'px');});}
+if($('.jobs')){fit();addEventListener('resize',fit);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit);}
 $$('.jobs.stay').forEach(function(u){if(!('IntersectionObserver' in window)){u.classList.add('on');return;}new IntersectionObserver(function(e,o){if(e[0].isIntersecting){u.classList.add('on');o.disconnect();}},{threshold:.45}).observe(u.closest('.lead')||u.parentNode);});
 /* the film in the header */
 var hero=$('.hero');if(hero&&$('video',hero)){(function(){
