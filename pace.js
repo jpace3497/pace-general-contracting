@@ -37,7 +37,7 @@ $$('.yr input').forEach(function(r){var t=r.closest('section'),own=false,f=0;fun
  if(!R)new IntersectionObserver(function(e,o){if(!e[0].isIntersecting||own)return;o.disconnect();var s=performance.now();(function go(n){if(own)return;var k=clamp((n-s-500)/2600,0,1);r.value=Math.round(100*Math.sin(k*Math.PI)*.999);set();if(k<1)f=requestAnimationFrame(go);else{r.value=0;set();}})(s);},{threshold:.6}).observe(t);
 });
 /* a film plays through once when you get to it. When it is over, what got done drops down over the last picture, line by line. */
-$$('.film').forEach(function(m){var v=$('video',m),e=$('.end',m),vis=false,got=false,done=false,tall=matchMedia('(max-width:700px)'),b=$('.again',m);
+$$('.film').forEach(function(m){var v=$('video',m),e=$('.end',m),vis=false,got=false,done=false,tall=matchMedia('(max-width:700px)'),b=$('.again',m);v.poster=v.dataset[tall.matches?'ps':'pw'];
  function late(){if(e.dataset.src){if(tall.matches&&e.dataset.p)e.src=e.dataset.p;else{e.srcset=e.dataset.srcset;e.src=e.dataset.src;}e.removeAttribute('data-src');}}
  function end(){done=true;late();(e.decode?e.decode().catch(function(){}):Promise.resolve()).then(function(){if(done)m.classList.add('done');});}
  function go(){if(got&&vis&&!done)play(v,end);}
